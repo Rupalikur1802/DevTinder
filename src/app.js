@@ -2,12 +2,35 @@
 const express=require("express");
 
 const app=express();
+//EX: app.use("/route", [rh1,rh2],rh3);
+app.use("/user",
+    [(req,res,next)=>{
+    console.log("hello");
+    res.send("response");
+     next();
 
-//this will only handle GET call to /user
-app.get("/ab/",(req,res)=>
-{
-    res.send({name:"rupali",age:15});
-});
+    }],
+     
+
+    (req,res,next)=>{
+        console.log("hello 2");
+        res.send("response 2");
+        next();
+    },
+
+    (req,res)=>
+    {
+        console.log("hello 3")
+        res.send("response 3");
+    },
+
+    (req,res)=>
+    {
+        console.log("hello 4")
+        res.send("response ");
+    }
+)
+
 
 
 
