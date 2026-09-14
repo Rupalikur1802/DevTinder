@@ -2,34 +2,23 @@
 const express=require("express");
 
 const app=express();
-//EX: app.use("/route", [rh1,rh2],rh3);
-app.use("/user",
-    [(req,res,next)=>{
-    console.log("hello");
-    res.send("response");
-     next();
+app.use("/",(err,req,res,next)=>{
+    
+});
 
-    }],
-     
-
-    (req,res,next)=>{
-        console.log("hello 2");
-        res.send("response 2");
-        next();
-    },
-
-    (req,res)=>
-    {
-        console.log("hello 3")
-        res.send("response 3");
-    },
-
-    (req,res)=>
-    {
-        console.log("hello 4")
-        res.send("response ");
+app.get("/getUserdata",(req,res)=>{
+    try{
+        throw new Error("fferer");
+    res.send("user data send");
     }
-)
+    catch(err)
+    {
+        res.status(500).send("something went wrong");
+    }
+    //logic for DB call and get user data
+    
+})
+
 
 
 
