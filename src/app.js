@@ -64,9 +64,41 @@ app.get("/feed",async(req,res)=>{
     }
     catch(err)
     {
-        req.status(400).send("usernot found");
+        res.status(400).send("usernot found");
     }
 });
+
+
+app.delete("/user",async (req,res)=>{
+    const userId=req.body.userId;
+    try{
+        //const user=await User.findByIdAndDelete({_id: userId});
+        const user=await User.findByIdAndDelete(userId);
+        res.send("user deleted succ");
+    }
+    catch(err)
+    {
+        res.status(400).send("usernot found");
+    }
+})
+
+app.patch("/user",async (req,res)=>{
+    const userId=req.body.userId;
+
+    const data=req.body;
+   
+    try{
+        const user=await User.findByIdAndUpdate({_id:userId},data);
+        res.send("User updated succ");
+    }
+    catch(err)
+    {
+        res.status(400).send("something went wrong");
+    }
+
+})
+
+
 
 connectDB()
 .then(()=>{
