@@ -1,28 +1,60 @@
 
 const express=require("express");
+const connectDB=require("./config/database");
 
 const app=express();
-app.use("/",(err,req,res,next)=>{
-    
-});
+const User=require("./models/user");
+app.post("/signup",async (req,res)=>{
 
-app.get("/getUserdata",(req,res)=>{
+    const user=new User({
+        firstName:"sachin",
+        lastName:"tendu",
+        emailId:"sachin@s.com",
+        password:"sachin@123"
+    });
     try{
-        throw new Error("fferer");
-    res.send("user data send");
+         await user.save();
+        res.send("User added successfully")
     }
     catch(err)
     {
-        res.status(500).send("something went wrong");
+        res.status(400).send("error in saving the user");
     }
-    //logic for DB call and get user data
-    
-})
+   
+
+
+
+
+});
 
 
 
 
 
-app.listen(7777,() => {
+
+
+
+
+
+
+
+
+
+
+connectDB()
+.then(()=>{
+    console.log("connection succed");
+
+    app.listen(7777,() => {
         console.log("server running on 7777");
 });
+    
+})
+.catch((err)=>{
+    console.error("error connection")
+});
+
+
+
+
+

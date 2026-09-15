@@ -3,12 +3,11 @@
   "version": "1.0.0",
   "description": "Tinder for dev",
   "main": "index.js",
-
- "scripts": {
+  "scripts": {
     "start": "node src/app.js",
     "dev": "nodemon src/app.js",
     "test": "echo \"Error: no test specified\" && exit 1"
-},
+  },
   "keywords": [
     "node.js",
     "javascript"
@@ -16,6 +15,7 @@
   "author": "Rupali",
   "license": "ISC",
   "dependencies": {
-    "express": "^5.2.1"
+    "express": "^5.2.1",
+    "mongoose": "^9.10.0"
   }
 }
