@@ -7,27 +7,21 @@ const User=require("./models/user");
 
 
 app.use(express.json());
-
-app.post("/signup",async (req,res)=>{
-    
-    const user=new User(req.body);
-
-    try{
-         await user.save();
-        res.send("User added successfully")
+app.post("/signup", async (req, res) => {
+    const user = new User(req.body);
+    try {
+        await user.save();
+        res.send("User added successfully");
+    } catch (err) {
+        res.status(400).send("Error: " + err.message); // shows the real reason, e.g. "Invalid email"
     }
-    catch(err)
-    {
-        res.status(400).send("error in saving the user ");
-    }
-   
-
 });
 
 
 app.patch("/user/:userId", async (req, res) => {
     const userId = req.params.userId;
     const data = req.body;
+    //api validations
 
     const ALLOW_UPDATES = ["photoUrl", "about", "skills", "age"];
     const isUpdateAllowed = Object.keys(data).every((k) =>
