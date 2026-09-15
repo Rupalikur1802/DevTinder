@@ -7,6 +7,7 @@ const User=require("./models/user");
 
 
 app.use(express.json());
+
 app.post("/signup",async (req,res)=>{
     
     const user=new User(req.body);
@@ -17,10 +18,34 @@ app.post("/signup",async (req,res)=>{
     }
     catch(err)
     {
-        res.status(400).send("error in saving the user");
+        res.status(400).send("error in saving the user ");
     }
    
 
+});
+
+
+app.patch("/user/:userId", async (req, res) => {
+    const userId = req.params.userId;
+    const data = req.body;
+
+    const ALLOW_UPDATES = ["photoUrl", "about", "skills", "age"];
+    const isUpdateAllowed = Object.keys(data).every((k) =>
+        ALLOW_UPDATES.includes(k)
+    );
+
+    try {
+        if (!isUpdateAllowed) {
+            throw new Error("Update not allowed");
+        }
+
+        const user = await User.findByIdAndUpdate(userId, data, {
+            runValidators: true,
+        });
+        res.send("User updated succ");
+    } catch (err) {
+        res.status(400).send("something went wrong: " + err.message);
+    }
 });
 
 //GET user by mail
@@ -82,21 +107,7 @@ app.delete("/user",async (req,res)=>{
     }
 })
 
-app.patch("/user",async (req,res)=>{
-    const userId=req.body.userId;
 
-    const data=req.body;
-   
-    try{
-        const user=await User.findByIdAndUpdate({_id:userId},data);
-        res.send("User updated succ");
-    }
-    catch(err)
-    {
-        res.status(400).send("something went wrong");
-    }
-
-})
 
 
 
