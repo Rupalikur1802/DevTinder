@@ -4,18 +4,67 @@ const connectDB=require("./config/database");
 
 const app=express();
 const User=require("./models/user");
+const {validateSignupData}=require("./utils/validation");
+const bcrypt=require("bcrypt");
 
 
 app.use(express.json());
 app.post("/signup", async (req, res) => {
-    const user = new User(req.body);
+    
     try {
+        //validation of data required
+        validateSignupData(req);
+
+        const {firstName,lastName,emailId,password,}=req.body;
+
+        //encrpt the data
+        const passwordHash=await bcrypt.hash(password,10)
+        console.log(passwordHash);
+
+
+        //create new instance of the user model
+        const user = new User({
+            firstName,
+            lastName,
+            emailId, 
+            password:passwordHash,
+        });
+
         await user.save();
         res.send("User added successfully");
     } catch (err) {
-        res.status(400).send("Error: " + err.message); // shows the real reason, e.g. "Invalid email"
+        res.status(400).send("Error:  " + err.message); // shows the real reason, e.g. "Invalid email"
     }
 });
+
+
+
+app.post("/login" , async (req,res)=>{
+    try{
+        const {emailId , password} = req.body;
+        const user = await User.findOne({ emailId : emailId })
+
+        if(!user) 
+        {
+            throw new Error("Invalid credentials");
+        }
+        const isPasswordValid = await bcrypt.compare(password,user.password);
+
+        if(isPasswordValid){
+           
+            res.send("Login successfully");
+        }
+        else{
+            throw new Error("Invalid credentials");
+        }
+
+    }
+    catch(err){
+        res.status(400).send("ERROR : " + err.message);
+    }
+});
+
+
 
 
 app.patch("/user/:userId", async (req, res) => {
@@ -117,8 +166,3 @@ connectDB()
 .catch((err)=>{
     console.error("error connection")
 });
-
-
-
-
-
