@@ -1,70 +1,96 @@
+const express = require("express");
+const connectDB = require("./config/database");
 
-const express=require("express");
-const connectDB=require("./config/database");
+const app = express();
 
-const app=express();
-const User=require("./models/user");
-const {validateSignupData}=require("./utils/validation");
-const bcrypt=require("bcrypt");
+const User = require("./models/user");
+const { validateSignupData } = require("./utils/validation");
+const bcrypt = require("bcrypt");
+const cookieParser = require("cookie-parser");
+const jwt = require("jsonwebtoken");
 
 
 app.use(express.json());
+app.use(cookieParser());
+
 app.post("/signup", async (req, res) => {
-    
+
     try {
         //validation of data required
         validateSignupData(req);
 
-        const {firstName,lastName,emailId,password,}=req.body;
+        const { firstName, lastName, emailId, password } = req.body;
 
-        //encrpt the data
-        const passwordHash=await bcrypt.hash(password,10)
+        //encrypt the data
+        const passwordHash = await bcrypt.hash(password, 10);
         console.log(passwordHash);
-
 
         //create new instance of the user model
         const user = new User({
             firstName,
             lastName,
-            emailId, 
-            password:passwordHash,
+            emailId,
+            password: passwordHash,
         });
 
         await user.save();
         res.send("User added successfully");
     } catch (err) {
-        res.status(400).send("Error:  " + err.message); // shows the real reason, e.g. "Invalid email"
+        res.status(400).send("Error: " + err.message);
     }
 });
 
 
+app.get("/profile", async (req, res) => {
+    try {
+        const cookies = req.cookies;
+        const { token } = cookies;
 
-app.post("/login" , async (req,res)=>{
-    try{
-        const {emailId , password} = req.body;
-        const user = await User.findOne({ emailId : emailId })
+        if (!token) {
+            throw new Error("Please login invalid token");
+        }
 
-        if(!user) 
-        {
+        // validate my token
+        const decoded = jwt.verify(token, "dev-tinder");
+        const { _id } = decoded;
+
+        const user = await User.findById(_id);
+        if (!user) {
+            throw new Error("User not found");
+        }
+
+        res.send(user);
+    } catch (err) {
+        res.status(400).send("ERROR: " + err.message);
+    }
+});
+
+
+app.post("/login", async (req, res) => {
+    try {
+        const { emailId, password } = req.body;
+        const user = await User.findOne({ emailId: emailId });
+
+        if (!user) {
             throw new Error("Invalid credentials");
         }
-        const isPasswordValid = await bcrypt.compare(password,user.password);
+        const isPasswordValid = await bcrypt.compare(password, user.password);
 
-        if(isPasswordValid){
-           
+        if (isPasswordValid) {
+            // create JWT token
+            const token = jwt.sign({ _id: user._id }, "dev-tinder");
+            console.log(token);
+
+            // add token to cookie and send response back to user
+            res.cookie("token", token);
             res.send("Login successfully");
-        }
-        else{
+        } else {
             throw new Error("Invalid credentials");
         }
-
-    }
-    catch(err){
-        res.status(400).send("ERROR : " + err.message);
+    } catch (err) {
+        res.status(400).send("ERROR: " + err.message);
     }
 });
-
-
 
 
 app.patch("/user/:userId", async (req, res) => {
@@ -91,78 +117,53 @@ app.patch("/user/:userId", async (req, res) => {
     }
 });
 
+
 //GET user by mail
-app.get("/user",async(req,res)=>{
-    const userEmail=req.body.emailId;
-    
-    try{
-        const user=await User.findOne({emailId: userEmail});
-        if(!user)
-        {
-             res.status(400).send("usernot foundg");
-        }
-        else
-        {
+app.get("/user", async (req, res) => {
+    const userEmail = req.body.emailId;
+
+    try {
+        const user = await User.findOne({ emailId: userEmail });
+        if (!user) {
+            res.status(400).send("user not found");
+        } else {
             res.send(user);
         }
-        
-
-    //    const users= await User.find({emailId:userEmail});
-    //    if(users.length === 0)
-    //    {
-    //     res.status(400).send("not found");
-    //    }
-    //    else
-    //    {
-    //         res.send(users);
-    //    }
-       
-    }catch(err)
-    {
+    } catch (err) {
         res.status(400).send("something went wrong");
-    }
-})
-
-
-app.get("/feed",async(req,res)=>{
-    try{
-        const users=await User.find();
-        res.send(users);
-
-    }
-    catch(err)
-    {
-        res.status(400).send("usernot found");
     }
 });
 
 
-app.delete("/user",async (req,res)=>{
-    const userId=req.body.userId;
-    try{
-        //const user=await User.findByIdAndDelete({_id: userId});
-        const user=await User.findByIdAndDelete(userId);
+app.get("/feed", async (req, res) => {
+    try {
+        const users = await User.find();
+        res.send(users);
+    } catch (err) {
+        res.status(400).send("user not found");
+    }
+});
+
+
+app.delete("/user", async (req, res) => {
+    const userId = req.body.userId;
+    try {
+        const user = await User.findByIdAndDelete(userId);
         res.send("user deleted succ");
+    } catch (err) {
+        res.status(400).send("user not found");
     }
-    catch(err)
-    {
-        res.status(400).send("usernot found");
-    }
-})
-
-
-
+});
 
 
 connectDB()
-.then(()=>{
-    console.log("connection succed");
+    .then(() => {
+        console.log("connection succeed");
 
-    app.listen(7777,() => {
-        console.log("server running on 7777");
-});
-    
-})
-.catch((err)=>{
-    console.error("error connection")
-});
+        app.listen(7777, () => {
+            console.log("server running on 7777");
+        });
+    })
+    .catch((err) => {
+        console.error("error connecting", err);
+    });
