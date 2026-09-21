@@ -1,5 +1,7 @@
 const mongoose = require("mongoose");
 const validator = require("validator");
+const jwt = require("jsonwebtoken");  
+const bcrypt=require("bcrypt")
 
 const userSchema = new mongoose.Schema({
     firstName: {
@@ -15,8 +17,8 @@ const userSchema = new mongoose.Schema({
         required: true,
         unique: true,
         validate(value) {
-            if (!validator.isEmail(value)) {   // fixed: isEmail
-                throw new Error("Invalid email");   // fixed: Error
+            if (!validator.isEmail(value)) {
+                throw new Error("Invalid email");
             }
         },
     },
@@ -24,8 +26,8 @@ const userSchema = new mongoose.Schema({
         type: String,
         required: true,
         validate(value) {
-            if (!validator.isStrongPassword(value)) {   // fixed: isEmail
-                throw new Error("enter strong password" + value);   // fixed: Error
+            if (!validator.isStrongPassword(value)) {
+                throw new Error("Enter a strong password");
             }
         },
     },
@@ -38,9 +40,9 @@ const userSchema = new mongoose.Schema({
     photoUrl: {
         type: String,
         default: "https://tse4.mm.bing.net/th/id/OIP.ed0RqUUqkqGszO7DikXhagAAAA?r=0&pid=Api&P=0&h=180",
-       validate(value) {
-            if (!validator.isURL(value)) {   // fixed: isEmail
-                throw new Error("Invalid PHOTO URL" + value);   // fixed: Error
+        validate(value) {
+            if (!validator.isURL(value)) {
+                throw new Error("Invalid photo URL");
             }
         },
     },
@@ -56,6 +58,22 @@ const userSchema = new mongoose.Schema({
     timestamps: true,
 });
 
-const User = mongoose.model("user", userSchema);
+userSchema.methods.getJWT = async function () {
+    const user = this;
+    const token = jwt.sign({ _id: user._id }, "dev-tinder", { expiresIn: "7d" });
+    return token;
+};
 
-module.exports = User;
+const User = mongoose.model("user", userSchema);  
+
+ userSchema.methods.validatePassword= async function(passwordImputByUser){
+    const user=this;
+    const passwordhash=user.password
+   const isPasswordValid = await bcrypt.compare(passwordImputByUser, passwordhash);
+   
+   return isPasswordValid;
+   
+ }
+ 
+
+module.exports = User;   // now User is properly defined before export
