@@ -26,6 +26,28 @@ authRouter.post("/signup", async (req, res) => {
     }
 });
 
+authRouter.post("/signup", async (req, res) => {
+    try {
+        validateSignupData(req);
+
+        const { firstName, lastName, emailId, password } = req.body;
+        const passwordHash = await bcrypt.hash(password, 10);
+
+        const user = new User({
+            firstName,
+            lastName,
+            emailId,
+            password: passwordHash,
+        });
+
+        await user.save();
+        res.send("User added successfully");
+    } catch (err) {
+        res.status(400).send("Error: " + err.message);
+    }
+});
+
+
 authRouter.post("/login", async (req, res) => {
     try {
         const { emailId, password } = req.body;
@@ -46,6 +68,14 @@ authRouter.post("/login", async (req, res) => {
     } catch (err) {
         res.status(400).send("ERROR: " + err.message);
     }
+});
+
+authRouter.post("/logout", async (req, res) => {
+    res.cookie("token", null, 
+    {
+        expires: new Date(Date.now()),
+    });
+    res.send("Logout successful");
 });
 
 module.exports = authRouter;
