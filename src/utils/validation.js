@@ -17,6 +17,26 @@ const validateSignupData = (req) => {
     }
 };
 
+const validateEditProfileData = (req) => {
+    const data = req.body;
+    if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+    const allowedFields = ["firstName", "lastName", "age", "gender", "photoUrl", "about", "skills"];
+    const fields = Object.keys(data);
+    if (!fields.length || !fields.every((field) => allowedFields.includes(field))) return false;
+    for (const field of fields) {
+        const value = data[field];
+        if (field === "age") {
+            if (!Number.isInteger(value) || value < 18) return false;
+        } else if (field === "skills") {
+            if (!Array.isArray(value) || !value.every((skill) => typeof skill === "string")) return false;
+        } else if (typeof value !== "string") return false;
+    }
+    if ("firstName" in data && (data.firstName.trim().length < 4 || data.firstName.length > 50)) return false;
+    if ("photoUrl" in data && !validator.isURL(data.photoUrl)) return false;
+    return true;
+};
+
 module.exports = {
     validateSignupData,
+    validateEditProfileData,
 };

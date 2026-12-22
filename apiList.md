@@ -19,4 +19,7 @@
 - GET /user/connections
 - GET/feed - Gets you to the profiles of the other users on the platform
 
+## RAG
+- POST /rag/recommendations - Retrieves relevant developer profiles from Qdrant and generates grounded recommendations
+
 Status: ignoreD, interested, accepted, rejected

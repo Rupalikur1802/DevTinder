@@ -7,7 +7,7 @@ const userAuth = async (req, res, next) => {
         if (!token) {
             throw new Error("Token is not valid");
         }
-        const decodedObj = jwt.verify(token, "dev-tinder");
+        const decodedObj = jwt.verify(token, process.env.JWT_SECRET);
         const { _id } = decodedObj;
 
         const user = await User.findById(_id);

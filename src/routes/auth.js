@@ -4,6 +4,7 @@ const authRouter = express.Router();
 const User = require("../models/user");
 const { validateSignupData } = require("../utils/validation");
 const bcrypt = require("bcrypt");
+const { upsertProfile } = require("../services/rag");
 
 
 authRouter.post("/signup", async (req, res) => {
@@ -21,6 +22,8 @@ authRouter.post("/signup", async (req, res) => {
         });
 
         await user.save();
+        try { await upsertProfile(user); }
+        catch (indexError) { console.error("User created but RAG indexing failed:", indexError.message); }
         res.send("User added successfully");
     } catch (err) {
         res.status(400).send("Error: " + err.message);
@@ -57,12 +60,5 @@ authRouter.post("/logout", async (req, res) => {
     });
     res.send("Logout successful");
 });
-
-authRouter.post("/logout",async (req,res)=>{
-    res.cookie("token" , null , {
-        expires: new Date(Date.now()),
-    });
-    res.send("Logged out successfully !");
-})
 
 module.exports = authRouter;
