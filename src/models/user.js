@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 const validator = require("validator");
-const jwt = require("jsonwebtoken");  
-const bcrypt=require("bcrypt")
+const jwt = require("jsonwebtoken");
+const bcrypt = require("bcrypt");
 
 const userSchema = new mongoose.Schema({
     firstName: {
@@ -58,22 +58,21 @@ const userSchema = new mongoose.Schema({
     timestamps: true,
 });
 
+// 1. all methods first
 userSchema.methods.getJWT = async function () {
     const user = this;
     const token = jwt.sign({ _id: user._id }, "dev-tinder", { expiresIn: "7d" });
     return token;
 };
 
-const User = mongoose.model("user", userSchema);  
+userSchema.methods.validatePassword = async function (passwordInputByUser) {
+    const user = this;
+    const passwordHash = user.password;
+    const isPasswordValid = await bcrypt.compare(passwordInputByUser, passwordHash);
+    return isPasswordValid;
+};
 
- userSchema.methods.validatePassword= async function(passwordImputByUser){
-    const user=this;
-    const passwordhash=user.password
-   const isPasswordValid = await bcrypt.compare(passwordImputByUser, passwordhash);
-   
-   return isPasswordValid;
-   
- }
- 
 
-module.exports = User;   // now User is properly defined before export
+const User = mongoose.model("User", userSchema);
+
+module.exports = User;
